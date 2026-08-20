@@ -1,0 +1,47 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  admin
+  user
+}
+
+enum ItemStatus {
+  active
+  inactive
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  name      String   @db.VarChar(191)
+  email     String   @unique @db.VarChar(191)
+  password  String   @db.VarChar(255)
+  role      Role     @default(user)
+  items     Item[]
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("users")
+}
+
+model Item {
+  id          Int        @id @default(autoincrement())
+  name        String     @db.VarChar(191)
+  description String     @default("") @db.VarChar(1000)
+  category    String     @default("Umum") @db.VarChar(191)
+  price       Decimal    @default(0) @db.Decimal(12, 2)
+  stock       Int        @default(0)
+  status      ItemStatus @default(active)
+  owner       User       @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  ownerId     Int        @map("owner_id")
+  createdAt   DateTime   @default(now()) @map("created_at")
+  updatedAt   DateTime   @updatedAt @map("updated_at")
+
+  @@map("items")
+}
